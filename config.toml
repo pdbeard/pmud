@@ -1,0 +1,48 @@
+# mud.py configuration
+# ---------------------------------------------------------------------------
+# Connection — set host to auto-connect on launch, or leave blank for demo mode
+# CLI args (python3 mud.py <host> <port>) always take precedence.
+# ---------------------------------------------------------------------------
+[connection]
+host = ""       # e.g. "aardwolf.com" or "batmud.bat.org"
+port = 4000
+
+# ---------------------------------------------------------------------------
+# Layout — initial dimensions and starting preset.
+#
+# active_preset: which preset to apply on launch (default "full").
+#   Built-in presets: full | no-map | chat-focus | focus
+#   Press F5 to cycle through presets at runtime.
+# ---------------------------------------------------------------------------
+[layout]
+sidebar_width = 80   # right pane width in terminal columns
+top_height    = 30   # map+status area height in lines
+map_width     = 40   # map panel width in columns
+active_preset = "full"
+
+# ---------------------------------------------------------------------------
+# Custom layout presets (optional).
+# Define your own named presets as lists of panel IDs to show.
+# Valid panel IDs: "map-panel"  "status-panel"  "chat-area"
+# Container panels (top-right, right-pane) auto-show/hide — don't include them.
+#
+# Example: uncomment and modify, or add entirely new preset names.
+# ---------------------------------------------------------------------------
+# [layout.presets]
+# full       = ["map-panel", "status-panel", "chat-area"]
+# no-map     = ["status-panel", "chat-area"]
+# chat-focus = ["chat-area"]
+# focus      = []
+# my-preset  = ["map-panel", "chat-area"]    # map + chat, no status
+
+# ---------------------------------------------------------------------------
+# Triggers — regex patterns that route MUD output to chat tabs.
+# Lines matching any pattern in a list are *also* written to that tab
+# (they still appear in the main log unless you add gag = true in code).
+# Adjust these to match your specific MUD's channel format.
+# ---------------------------------------------------------------------------
+[triggers]
+global  = ['\[Global\]',  '\[Gossip\]']
+local   = ['says?',       'shouts?']
+tells   = ['tells you:',  'tell you:']
+auction = ['\[Auction\]', '\[aauction\]']
