@@ -3,7 +3,7 @@ from __future__ import annotations
 from textual.css.query import NoMatches
 from textual.app import ComposeResult
 from textual.widget import Widget
-from textual.widgets import Label
+from textual.widgets import Button, Label
 
 # Base colors for each stat at high values (lighter than the stock terminal colors)
 _HP_COLOR  = "#87d787"   # light green
@@ -37,6 +37,19 @@ class StatusStrip(Widget):
         background: transparent;
         padding: 0 1;
     }
+    StatusStrip > Button {
+        height: 1;
+        min-width: 6;
+        border: none;
+        background: $panel-darken-1;
+        padding: 0 1;
+        margin: 0;
+        color: $text-muted;
+    }
+    StatusStrip > Button.-active {
+        background: $primary-darken-2;
+        color: $text;
+    }
     """
 
     def __init__(self, **kwargs) -> None:
@@ -51,6 +64,8 @@ class StatusStrip(Widget):
 
     def compose(self) -> ComposeResult:
         yield Label("", id="ss-label")
+        yield Button("WRAP", id="ss-wrap", classes="-active")
+        yield Button("LOCK", id="ss-lock")
 
     def on_mount(self) -> None:
         self.set_interval(1.0, self._countdown)

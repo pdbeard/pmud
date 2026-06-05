@@ -5,16 +5,27 @@ from textual.containers import Horizontal
 from textual.widget import Widget
 from textual.widgets import Label, TabbedContent, TabPane
 
-from mud_client.demo import AFFECTS, PARTY
-from mud_client.widgets.toolbar import CloseButton, SettingsButton
+from mud_client.demo import PARTY
+from mud_client.widgets.toolbar import SettingsButton
 
 
 class AffectsPane(Widget):
-    DEFAULT_CSS = "AffectsPane { height: 1fr; }"
+    DEFAULT_CSS = "AffectsPane { height: 1fr; overflow-y: auto; }"
 
     def compose(self) -> ComposeResult:
-        for name, timer in AFFECTS:
-            yield Label(f"  [bold]{name:<10}[/] {timer}", markup=True)
+        yield Label("  [dim]Waiting for data…[/]", markup=True, id="affects-placeholder")
+
+    def update_affects(self, affects: list[tuple[str, str, str]]) -> None:
+        self.remove_children()
+        if not affects:
+            self.mount(Label("  [dim]No active affects.[/]", markup=True))
+            return
+        for name, duration, modifier in affects:
+            color = "green" if duration == "perm" else "yellow"
+            line = f"  [bold]{name}[/]  [{color}]{duration}[/]"
+            if modifier:
+                line += f"  [dim]{modifier}[/]"
+            self.mount(Label(line, markup=True))
 
 
 class PartyPane(Widget):
@@ -36,9 +47,8 @@ class StatusPanel(Widget):
         with Horizontal(classes="panel-header"):
             yield Label("Status")
             yield SettingsButton("status-panel")
-            yield CloseButton("status-panel")
         with TabbedContent("Affects", "Party"):
             with TabPane("Affects"):
-                yield AffectsPane()
+                yield AffectsPane(id="affects-pane")
             with TabPane("Party"):
                 yield PartyPane()

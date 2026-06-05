@@ -7,7 +7,7 @@ from textual.widget import Widget
 from textual.widgets import Label, TabbedContent, TabPane
 
 from mud_client.widgets.game_log import MudLog
-from mud_client.widgets.toolbar import CloseButton, SettingsButton
+from mud_client.widgets.toolbar import SettingsButton
 
 
 class ChatPanel(Widget):
@@ -22,7 +22,6 @@ class ChatPanel(Widget):
         with Horizontal(classes="panel-header"):
             yield Label("Chat")
             yield SettingsButton("chat-area")
-            yield CloseButton("chat-area")
         with TabbedContent("Global", "Local", "Tell", "Auction"):
             with TabPane("Global"):
                 yield MudLog(id="chat-global")

@@ -16,20 +16,11 @@ _NAWS = 31
 _GMCP = 201
 _NOP  = 241
 
-_ANSI_RE = re.compile(r"\x1b\[[0-9;]*[mGKHF]")
-_HP_MP_RE = re.compile(
-    r"[Hh][Pp][\s:]+(\d+)\s*/\s*(\d+)"
-    r".*?[Mm][Pp][\s:]+(\d+)\s*/\s*(\d+)"
-    r"(?:.*?[Mm][Vv][\s:]+(\d+)\s*/\s*(\d+))?"
-)
+from mud_client.parsing import strip_ansi as strip_ansi  # re-export
 
 _SPEEDWALK_RE = re.compile(r"^(\d*[nsewudNSEWUD])+$")
 _DIR_MAP = {"n": "north", "s": "south", "e": "east",
             "w": "west",  "u": "up",    "d": "down"}
-
-
-def strip_ansi(text: str) -> str:
-    return _ANSI_RE.sub("", text)
 
 
 def expand_speedwalk(cmd: str) -> list[str] | None:

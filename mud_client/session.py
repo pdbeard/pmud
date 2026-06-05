@@ -1,15 +1,11 @@
 from __future__ import annotations
 
-import re
+import json
 from datetime import datetime
 from pathlib import Path
 from typing import IO
 
-_ANSI_RE = re.compile(r"\x1b\[[0-9;]*[mGKHF]")
-
-
-def _strip_ansi(text: str) -> str:
-    return _ANSI_RE.sub("", text)
+from mud_client.parsing import strip_ansi
 
 
 class SessionLog:
@@ -49,7 +45,38 @@ class SessionLog:
             self._open()
         if self._file:
             ts = datetime.now().strftime("%H:%M:%S")
-            print(f"[{ts}] {_strip_ansi(line)}", file=self._file, flush=True)
+            print(f"[{ts}] {strip_ansi(line)}", file=self._file, flush=True)
+
+    def close(self) -> None:
+        if self._file:
+            self._file.close()
+            self._file = None
+
+
+class GmcpLog:
+    """Logs every GMCP packet as a JSON line: {time, module, data}.
+
+    Appends to a single rolling file (gmcp.log) so you accumulate packets
+    across sessions and can grep for specific modules.
+    """
+
+    def __init__(self, log_dir: Path) -> None:
+        log_dir.mkdir(exist_ok=True)
+        self._path = log_dir / "gmcp.log"
+        self._file: IO[str] | None = None
+
+    def _open(self) -> None:
+        try:
+            self._file = open(self._path, "a", encoding="utf-8")
+        except OSError:
+            pass
+
+    def write(self, module: str, data: dict) -> None:
+        if self._file is None:
+            self._open()
+        if self._file:
+            entry = {"t": datetime.now().strftime("%H:%M:%S"), "module": module, "data": data}
+            print(json.dumps(entry), file=self._file, flush=True)
 
     def close(self) -> None:
         if self._file:

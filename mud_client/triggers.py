@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+import uuid
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Callable
 
@@ -22,6 +23,7 @@ class Trigger:
     rewrite: str | None = None
     highlight: str | None = None
     call: Callable[[re.Match, str], None] | None = None
+    id: str = field(default_factory=lambda: str(uuid.uuid4()))
     _compiled: re.Pattern = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -42,6 +44,22 @@ class TriggerEngine:
                    *, gag: bool = False, flags: int = 0) -> None:
         self.add(Trigger(pattern=pattern, flags=flags, gag=gag, call=handler))
 
+    def get(self, trigger_id: str) -> Trigger | None:
+        for t in self._triggers:
+            if t.id == trigger_id:
+                return t
+        return None
+
+    def remove(self, trigger_id: str) -> bool:
+        for t in self._triggers:
+            if t.id == trigger_id:
+                self._triggers.remove(t)
+                return True
+        return False
+
+    def user_triggers(self) -> list[Trigger]:
+        return [t for t in self._triggers if t.call is None]
+
     def enable_group(self, group: str) -> None:
         self._disabled_groups.discard(group)
 
@@ -55,6 +73,7 @@ class TriggerEngine:
             if t.call is not None:
                 continue
             result.append({
+                "id": t.id,
                 "pattern": t.pattern,
                 "flags": t.flags,
                 "group": t.group,
@@ -85,17 +104,24 @@ class TriggerEngine:
                     capture=d.get("capture", {}),
                     rewrite=d.get("rewrite"),
                     highlight=d.get("highlight"),
+                    id=d.get("id", str(uuid.uuid4())),
                 ))
             except (KeyError, re.error):
                 pass
 
     def process(self, line: str, state: GameState | None = None,
+                raw_line: str | None = None,
                 ) -> tuple[bool, str | None, list[str]]:
-        """Return (gagged, modified_line_or_None, commands_to_send)."""
+        """Return (gagged, modified_line_or_None, commands_to_send).
+
+        line     — ANSI-stripped text used for matching
+        raw_line — original line with ANSI codes, passed to call= callbacks
+        """
         gagged = False
         modified: str | None = None
         sends: list[str] = []
         to_remove: list[Trigger] = []
+        display = raw_line if raw_line is not None else line
 
         for trigger in self._triggers:
             if not trigger.enabled:
@@ -115,7 +141,7 @@ class TriggerEngine:
 
             if trigger.call:
                 try:
-                    trigger.call(m, line)
+                    trigger.call(m, display)
                 except Exception:
                     pass
 

@@ -172,7 +172,7 @@ class AliasManager(Widget):
         t = self.query_one("#alias-table", DataTable)
         if t.cursor_row is None or t.row_count == 0:
             return
-        row_key = t.get_row_at(t.cursor_row)
+        row_key = t.coordinate_to_cell_key(t.cursor_coordinate).row_key
         existing = Alias(
             name=str(t.get_cell(row_key, "name")),
             expansion=str(t.get_cell(row_key, "expansion")),
@@ -198,7 +198,7 @@ class AliasManager(Widget):
         t = self.query_one("#alias-table", DataTable)
         if t.row_count == 0 or t.cursor_row is None:
             return
-        row_key = t.get_row_at(t.cursor_row)
+        row_key = t.coordinate_to_cell_key(t.cursor_coordinate).row_key
         alias_name = str(t.get_cell(row_key, "name"))
         self._store().remove(alias_name)
         t.remove_row(row_key)

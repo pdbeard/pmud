@@ -113,6 +113,12 @@ class ProfileStore:
     def save_variables(self, name: str, data: dict[str, str]) -> None:
         self._write_json(name, "variables.json", data)
 
+    def load_map(self, name: str) -> list[dict]:
+        return self._read_json(name, "map.json", [])
+
+    def save_map(self, name: str, data: list[dict]) -> None:
+        self._write_json(name, "map.json", data)
+
     def load_notes(self, name: str) -> str:
         p = self._path(name, "notes.txt")
         return p.read_text() if p.exists() else ""

@@ -42,7 +42,12 @@ active_preset = "full"
 # Adjust these to match your specific MUD's channel format.
 # ---------------------------------------------------------------------------
 [triggers]
-global  = ['\[Global\]',  '\[Gossip\]']
-local   = ['says?',       'shouts?']
-tells   = ['tells you:',  'tell you:']
-auction = ['\[Auction\]', '\[aauction\]']
+# Match the natural verb format used by this MUD:
+#   "A Velvet Incubus gossips, '...'"
+#   "Someone says, '...'" / "Someone shouts, '...'"
+#   "Someone tells you, '...'"
+#   "Someone auctions, '...'"
+global  = ['gossips?,']
+local   = ['says?,',   'shouts?,',  'exclaims?,']
+tells   = ['tells you,', 'tell you,']
+auction = ['auctions?,']
